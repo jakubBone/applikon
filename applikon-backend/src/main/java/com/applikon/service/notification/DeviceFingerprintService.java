@@ -56,6 +56,7 @@ public class DeviceFingerprintService {
             byte[] bytes = digest.digest(value.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(bytes);
         } catch (NoSuchAlgorithmException e) {
+            // Checked exception required by the compiler; SHA-256 is always available in Java.
             throw new IllegalStateException("SHA-256 is not available", e);
         }
     }
