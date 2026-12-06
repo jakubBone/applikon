@@ -222,7 +222,6 @@ The live instance runs on a Hetzner VPS behind Caddy - runbook in
 ```
 .claude/
 ├── commands/
-│   ├── commit-assistant.md                ← propose Conventional Commit
 │   └── changelog-manager.md               ← automated CHANGELOG.md
 └── skills/
     ├── spec-assistant/                    ← spec-driven planning: idea → user stories → plan
