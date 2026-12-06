@@ -32,7 +32,14 @@ npm run e2e           # cypress E2E
 
 ## Working Agreement
 
-**Commits — never commit autonomously.** Always propose using Conventional Commits:
+**Commits — never commit autonomously.** Every commit follows this sequence, with no exceptions:
+1. Show the proposed message in Conventional Commits format, the scope chosen and why, and the exact list of files to stage.
+2. Ask the user whether to commit, and wait for an explicit yes.
+3. Only after approval run `git add` and `git commit`.
+
+A request to "commit" is not approval of a specific message. Unrelated work in the tree (e.g. unfinished files) is never staged.
+
+Format:
 ```
 type(scope): description
 ```
