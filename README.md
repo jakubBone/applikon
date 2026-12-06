@@ -228,7 +228,7 @@ The live instance runs on a Hetzner VPS behind Caddy - runbook in
     ├── spec-assistant/                    ← spec-driven planning: idea → user stories → plan
     ├── code-review-backend/               ← Java 21 / Spring Boot 3.4 reviewer
     ├── code-review-frontend/              ← React 19 / TypeScript reviewer
-    └── security-auditor/                  ← OWASP Top 10 read-only auditor
+    └── applikon-security-review/          ← read-only security review (OWASP Top 10 + extras)
 ```
 
 </details>
