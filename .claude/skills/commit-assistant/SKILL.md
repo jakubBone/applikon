@@ -36,4 +36,7 @@ Then:
 - One commit is one logical change. If the work spans unrelated changes, propose separate commits.
 - No `Co-Authored-By` trailers. The user commits alone.
 - Approval means an explicit yes to the specific proposal. A request to "commit" is not approval of a message, so ask.
-- After approval only: stage exactly the listed files with `git add -- <paths>`, then `git commit`.
+- Three separate approvals, in order:
+  1. The proposal (message and files). Wait for a yes.
+  2. Once the proposal is approved, ask for approval of `git add -- <paths>` and `git commit`. Run them only after a clear yes to that step.
+  3. After the commit, ask separately whether to push. Never push in the same turn as the commit.
