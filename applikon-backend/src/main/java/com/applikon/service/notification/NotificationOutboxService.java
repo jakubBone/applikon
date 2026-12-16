@@ -24,6 +24,10 @@ public class NotificationOutboxService {
     public void enqueueWelcome(User user, String userAgent, String ip) throws JsonProcessingException {
         String idempotencyKey = "WELCOME:" + user.getId();
 
+        if (notificationOutboxRepository.existsByIdempotencyKey(idempotencyKey)) {
+            return;
+        }
+
         String payload = objectMapper.writeValueAsString(
                 new NotificationPayload(
                         user.getName(),
@@ -38,10 +42,6 @@ public class NotificationOutboxService {
                 user.getEmail(),
                 payload,
                 idempotencyKey);
-
-        if (notificationOutboxRepository.findByIdempotencyKey(idempotencyKey).isPresent()) {
-            return;
-        }
 
         notificationOutboxRepository.save(outboxEntry);
     }
