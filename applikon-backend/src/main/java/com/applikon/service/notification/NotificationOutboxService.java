@@ -32,7 +32,7 @@ public class NotificationOutboxService {
                         Instant.now())
         );
 
-        NotificationOutbox outbox = new NotificationOutbox(
+        NotificationOutboxEntry outboxEntry = new NotificationOutboxEntry(
                 user.getId(),
                 NotificationType.WELCOME,
                 user.getEmail(),
@@ -43,7 +43,7 @@ public class NotificationOutboxService {
             return;
         }
 
-        notificationOutboxRepository.save(outbox);
+        notificationOutboxRepository.save(outboxEntry);
     }
 
     record NotificationPayload(String name, String userAgent, String ip, Instant loggedInAt){}

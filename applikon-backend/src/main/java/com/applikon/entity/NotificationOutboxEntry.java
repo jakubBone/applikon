@@ -13,7 +13,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "notification_outbox")
 @NoArgsConstructor
-public class NotificationOutbox {
+public class NotificationOutboxEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,7 +45,7 @@ public class NotificationOutbox {
     @Column(name = "sent_at")
     private LocalDateTime sentAt;
 
-    public NotificationOutbox(
+    public NotificationOutboxEntry(
             UUID userId,
             NotificationType notificationType,
             String recipient,

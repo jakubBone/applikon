@@ -1,15 +1,15 @@
 package com.applikon.repository;
 
-import com.applikon.entity.NotificationOutbox;
+import com.applikon.entity.NotificationOutboxEntry;
 import com.applikon.entity.OutboxStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface NotificationOutboxRepository extends JpaRepository<NotificationOutbox, Long> {
+public interface NotificationOutboxRepository extends JpaRepository<NotificationOutboxEntry, Long> {
 
-    List<NotificationOutbox> findTop50ByStatusOrderByCreatedAtAsc(OutboxStatus status);
+    List<NotificationOutboxEntry> findTop50ByStatusOrderByCreatedAtAsc(OutboxStatus status);
 
-    Optional<NotificationOutbox> findByIdempotencyKey(String key);
+    Optional<NotificationOutboxEntry> findByIdempotencyKey(String key);
 }
