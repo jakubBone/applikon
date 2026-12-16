@@ -1,11 +1,21 @@
 package com.applikon.service.notification;
 
+import com.applikon.entity.KnownDevice;
 import com.applikon.repository.KnownDeviceRepository;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DeviceFingerprintService test")
@@ -23,6 +33,20 @@ public class DeviceFingerprintServiceTest {
     // Same fingerprint again → KNOWN, no new row in known_devices.
 
     // 2. User with one known device, different fingerprint → NEW_DEVICE
+
+    // public DeviceCheckResult checkAndRecord(UUID userId, String userAgent, String ip) {
+
+    @Test
+    void checkAndRecord_noKnownDevice_returnsFirstDevice(){
+        UUID uuid = UUID.randomUUID();
+        String userAgent = "userAgent";
+        String deviceId = "1.2.3.4";
+
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+
+        assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
+        verify(knownDeviceRepository).save(any(KnownDevice.class));
+    }
 
 
 
