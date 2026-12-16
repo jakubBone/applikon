@@ -12,10 +12,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DeviceFingerprintService test")
@@ -46,6 +44,20 @@ public class DeviceFingerprintServiceTest {
 
         assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
         verify(knownDeviceRepository).save(any(KnownDevice.class));
+    }
+
+    @Test
+    void checkAndRecord_sameDeviceAgain_returnsKnown(){
+        UUID uuid = UUID.randomUUID();
+        String userAgent = "userAgent";
+        String deviceId = "1.2.3.4";
+
+        when(knownDeviceRepository.existsByUserIdAndFingerprintHash(eq(uuid), anyString())).thenReturn(true);
+
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+
+        assertEquals(DeviceCheckResult.KNOWN, result);
+        verify(knownDeviceRepository, never()).save(any(KnownDevice.class));
     }
 
 
