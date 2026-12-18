@@ -5,6 +5,7 @@ import com.applikon.repository.KnownDeviceRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -60,6 +61,22 @@ public class DeviceFingerprintServiceTest {
         verify(knownDeviceRepository, never()).save(any(KnownDevice.class));
     }
 
+    @Test
+    void checkAndRecord_differentDevice_returnNewDevice(){
+        UUID uuid = UUID.randomUUID();
+        String userAgent = "userAgent";
+        String deviceId = "1.2.3.4";
+        when(knownDeviceRepository.existsByUserId(eq(uuid))).thenReturn(true);
 
+        InOrder inOrder = inOrder(knownDeviceRepository);
+
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+
+        assertEquals(DeviceCheckResult.NEW_DEVICE, result);
+        inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
+        inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
+
+
+    }
 
 }
