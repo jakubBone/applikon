@@ -39,14 +39,15 @@ public class DeviceFingerprintService {
             return DeviceCheckResult.KNOWN;
         }
 
-        boolean hadDevices = knownDeviceRepository.existsByUserId(userId);
+        boolean hadUserAnyDevices = knownDeviceRepository.existsByUserId(userId);
+
         try {
             knownDeviceRepository.save(new KnownDevice(userId, hash, LocalDateTime.now()));
         } catch (DataIntegrityViolationException e) {
             return DeviceCheckResult.KNOWN;
         }
 
-        return hadDevices ? DeviceCheckResult.NEW_DEVICE : DeviceCheckResult.FIRST_DEVICE;
+        return hadUserAnyDevices ? DeviceCheckResult.NEW_DEVICE : DeviceCheckResult.FIRST_DEVICE;
     }
 
     private String hashFingerprint(String userAgent, String ip) {
