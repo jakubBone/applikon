@@ -29,6 +29,16 @@ public class DeviceFingerprintServiceTest {
     @InjectMocks
     DeviceFingerprintService deviceFingerprintService;
 
+    /*
+    User with no known device → FIRST_DEVICE. Same fingerprint again → KNOWN, no new row in known_devices.
+    User with one known device, different fingerprint → NEW_DEVICE.
+    Different user, same fingerprint → judged on its own list (fingerprints are scoped per user, not global).
+    Two simultaneous inserts of the same fingerprint → one row, both calls return without an error.
+    Enqueuing the same event twice is a no-op (unique constraint on idempotency_key, caught and ignored, not thrown as a request-failing error).
+    Two different new devices on the same day → two NEW_DEVICE_LOGIN rows.
+    The payload holds User-Agent, IP and login time.
+    */
+
     @Test
     void checkAndRecord_noKnownDevice_returnsFirstDevice(){
         UUID uuid = UUID.randomUUID();
