@@ -2,7 +2,6 @@ package com.applikon.service.notification;
 
 import com.applikon.entity.KnownDevice;
 import com.applikon.repository.KnownDeviceRepository;
-import org.aspectj.weaver.loadtime.Agent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +9,7 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.UUID;
 
@@ -30,9 +30,6 @@ public class DeviceFingerprintServiceTest {
     DeviceFingerprintService deviceFingerprintService;
 
     /*
-    User with no known device → FIRST_DEVICE. Same fingerprint again → KNOWN, no new row in known_devices.
-    User with one known device, different fingerprint → NEW_DEVICE.
-    Different user, same fingerprint → judged on its own list (fingerprints are scoped per user, not global).
     Two simultaneous inserts of the same fingerprint → one row, both calls return without an error.
     Enqueuing the same event twice is a no-op (unique constraint on idempotency_key, caught and ignored, not thrown as a request-failing error).
     Two different new devices on the same day → two NEW_DEVICE_LOGIN rows.
@@ -45,7 +42,7 @@ public class DeviceFingerprintServiceTest {
         String userAgent = "userAgent";
         String deviceId = "1.2.3.4";
 
-        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
 
         assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
         verify(knownDeviceRepository).save(any(KnownDevice.class));
@@ -59,7 +56,7 @@ public class DeviceFingerprintServiceTest {
 
         when(knownDeviceRepository.existsByUserIdAndFingerprintHash(eq(uuid), anyString())).thenReturn(true);
 
-        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
 
         assertEquals(DeviceCheckResult.KNOWN, result);
         verify(knownDeviceRepository, never()).save(any(KnownDevice.class));
@@ -74,7 +71,7 @@ public class DeviceFingerprintServiceTest {
 
         InOrder inOrder = inOrder(knownDeviceRepository);
 
-        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
 
         assertEquals(DeviceCheckResult.NEW_DEVICE, result);
         inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
@@ -90,11 +87,29 @@ public class DeviceFingerprintServiceTest {
 
         InOrder inOrder = inOrder(knownDeviceRepository);
 
-        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
 
         assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
         inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
         inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
+    }
+
+    @Test
+    void checkAndRecord_simultaneousInsertsOfSameFingerPrint_returnReturnKnown(){
+        UUID uuid = UUID.randomUUID();
+        String userAgent = "userAgent";
+        String deviceId = "1.2.3.4";
+
+        when(knownDeviceRepository.save(any(KnownDevice.class))).
+                thenReturn(new KnownDevice())
+                .thenThrow(new DataIntegrityViolationException("duplicate"));
+
+        DeviceCheckResult first = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
+        DeviceCheckResult second = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
+
+        assertEquals(DeviceCheckResult.FIRST_DEVICE, first);
+        assertEquals(DeviceCheckResult.KNOWN, second);
+        verify(knownDeviceRepository, times(2)).existsByUserIdAndFingerprintHash(eq(uuid), anyString());
     }
 
 }
