@@ -35,10 +35,14 @@ public class DeviceFingerprintService {
     public DeviceCheckResult checkAndRecord(UUID userId, String userAgent, String ip) {
         String hash = hashFingerprint(userAgent, ip);
 
+        // Check current device
         if (knownDeviceRepository.existsByUserIdAndFingerprintHash(userId, hash)) {
             return DeviceCheckResult.KNOWN;
         }
 
+        // Check whether user has any devices
+        // false: FIRST_DEVICE
+        // true:  NEW_DEVICE
         boolean hadUserAnyDevices = knownDeviceRepository.existsByUserId(userId);
 
         try {
