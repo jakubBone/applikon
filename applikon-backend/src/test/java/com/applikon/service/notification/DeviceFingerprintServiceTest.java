@@ -2,6 +2,7 @@ package com.applikon.service.notification;
 
 import com.applikon.entity.KnownDevice;
 import com.applikon.repository.KnownDeviceRepository;
+import org.aspectj.weaver.loadtime.Agent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,13 +28,6 @@ public class DeviceFingerprintServiceTest {
 
     @InjectMocks
     DeviceFingerprintService deviceFingerprintService;
-
-    // 1. User with no known device → FIRST_DEVICE.
-    // Same fingerprint again → KNOWN, no new row in known_devices.
-
-    // 2. User with one known device, different fingerprint → NEW_DEVICE
-
-    // public DeviceCheckResult checkAndRecord(UUID userId, String userAgent, String ip) {
 
     @Test
     void checkAndRecord_noKnownDevice_returnsFirstDevice(){
@@ -75,8 +69,22 @@ public class DeviceFingerprintServiceTest {
         assertEquals(DeviceCheckResult.NEW_DEVICE, result);
         inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
         inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
+    }
 
+    @Test
+    void checkAndRecord_differentDevice_returnFirstDevice(){
+        UUID uuid = UUID.randomUUID();
+        String userAgent = "userAgent";
+        String deviceId = "1.2.3.4";
+        when(knownDeviceRepository.existsByUserId(eq(uuid))).thenReturn(false);
 
+        InOrder inOrder = inOrder(knownDeviceRepository);
+
+        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid,userAgent,deviceId);
+
+        assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
+        inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
+        inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
     }
 
 }
