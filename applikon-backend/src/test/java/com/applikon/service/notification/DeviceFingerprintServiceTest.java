@@ -29,11 +29,6 @@ public class DeviceFingerprintServiceTest {
     @InjectMocks
     DeviceFingerprintService deviceFingerprintService;
 
-    /*
-    Enqueuing the same event twice is a no-op (unique constraint on idempotency_key, caught and ignored, not thrown as a request-failing error).
-    The payload holds User-Agent, IP and login time.
-    */
-
     @Test
     void checkAndRecord_noKnownDevice_returnsFirstDevice(){
         UUID uuid = UUID.randomUUID();
@@ -129,5 +124,4 @@ public class DeviceFingerprintServiceTest {
         assertEquals(DeviceCheckResult.NEW_DEVICE, second);
         verify(knownDeviceRepository, times(2)).save(any(KnownDevice.class));
     }
-
 }
