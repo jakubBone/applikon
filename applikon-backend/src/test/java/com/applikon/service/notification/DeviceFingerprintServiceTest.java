@@ -30,7 +30,6 @@ public class DeviceFingerprintServiceTest {
     DeviceFingerprintService deviceFingerprintService;
 
     /*
-    Two simultaneous inserts of the same fingerprint → one row, both calls return without an error.
     Enqueuing the same event twice is a no-op (unique constraint on idempotency_key, caught and ignored, not thrown as a request-failing error).
     Two different new devices on the same day → two NEW_DEVICE_LOGIN rows.
     The payload holds User-Agent, IP and login time.
@@ -110,6 +109,26 @@ public class DeviceFingerprintServiceTest {
         assertEquals(DeviceCheckResult.FIRST_DEVICE, first);
         assertEquals(DeviceCheckResult.KNOWN, second);
         verify(knownDeviceRepository, times(2)).existsByUserIdAndFingerprintHash(eq(uuid), anyString());
+    }
+
+    @Test
+    void checkAndRecord_twoDifferentDevices_returnFirstThanNew(){
+        UUID uuid = UUID.randomUUID();
+        String userAgent1 = "userAgent1";
+        String userAgent2 = "userAgent2";
+        String deviceId1 = "1.2.3.4";
+        String deviceId2 = "5.6.7.8";
+
+        when(knownDeviceRepository.existsByUserId(eq(uuid)))
+                .thenReturn(false)
+                .thenReturn(true);
+
+        DeviceCheckResult first = deviceFingerprintService.checkAndRecord(uuid, userAgent1, deviceId1);
+        DeviceCheckResult second = deviceFingerprintService.checkAndRecord(uuid, userAgent2, deviceId2);
+
+        assertEquals(DeviceCheckResult.FIRST_DEVICE, first);
+        assertEquals(DeviceCheckResult.NEW_DEVICE, second);
+        verify(knownDeviceRepository, times(2)).save(any(KnownDevice.class));
     }
 
 }
