@@ -31,7 +31,6 @@ public class DeviceFingerprintServiceTest {
 
     /*
     Enqueuing the same event twice is a no-op (unique constraint on idempotency_key, caught and ignored, not thrown as a request-failing error).
-    Two different new devices on the same day → two NEW_DEVICE_LOGIN rows.
     The payload holds User-Agent, IP and login time.
     */
 
@@ -94,7 +93,7 @@ public class DeviceFingerprintServiceTest {
     }
 
     @Test
-    void checkAndRecord_simultaneousInsertsOfSameFingerPrint_returnReturnKnown(){
+    void checkAndRecord_simultaneousInsertsOfSameFingerPrint_returnKnown(){
         UUID uuid = UUID.randomUUID();
         String userAgent = "userAgent";
         String deviceId = "1.2.3.4";
