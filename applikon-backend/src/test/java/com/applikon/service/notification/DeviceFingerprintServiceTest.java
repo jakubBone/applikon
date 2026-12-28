@@ -35,10 +35,13 @@ public class DeviceFingerprintServiceTest {
         String userAgent = "userAgent";
         String deviceId = "1.2.3.4";
 
+        InOrder inOrder = inOrder(knownDeviceRepository);
+
         DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
 
         assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
-        verify(knownDeviceRepository).save(any(KnownDevice.class));
+        inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
+        inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
     }
 
     @Test
@@ -67,22 +70,6 @@ public class DeviceFingerprintServiceTest {
         DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
 
         assertEquals(DeviceCheckResult.NEW_DEVICE, result);
-        inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
-        inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
-    }
-
-    @Test
-    void checkAndRecord_differentDevice_returnFirstDevice(){
-        UUID uuid = UUID.randomUUID();
-        String userAgent = "userAgent";
-        String deviceId = "1.2.3.4";
-        when(knownDeviceRepository.existsByUserId(eq(uuid))).thenReturn(false);
-
-        InOrder inOrder = inOrder(knownDeviceRepository);
-
-        DeviceCheckResult result = deviceFingerprintService.checkAndRecord(uuid, userAgent, deviceId);
-
-        assertEquals(DeviceCheckResult.FIRST_DEVICE, result);
         inOrder.verify(knownDeviceRepository).existsByUserId(uuid);
         inOrder.verify(knownDeviceRepository).save(any(KnownDevice.class));
     }
