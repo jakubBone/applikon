@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
@@ -33,5 +34,16 @@ public class KnownDeviceRepositoryTest {
 
         assertTrue(user1HasDevice);
         assertFalse(user2HasDevice);
+    }
+
+    @Test
+    void sameUserSameFingerprint_isRejected(){
+        UUID uuid = UUID.randomUUID();
+        String fingerprint = UUID.randomUUID().toString();
+
+        knownDeviceRepository.saveAndFlush(new  KnownDevice(uuid, fingerprint, LocalDateTime.now()));
+
+        assertThrows(DataIntegrityViolationException.class, () ->
+                knownDeviceRepository.saveAndFlush(new KnownDevice(uuid, fingerprint, LocalDateTime.now())));
     }
 }
