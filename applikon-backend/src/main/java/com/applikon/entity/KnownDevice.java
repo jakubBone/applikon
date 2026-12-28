@@ -10,7 +10,8 @@ import java.util.UUID;
 
 @Getter
 @Entity
-@Table(name = "known_devices")
+@Table(name = "known_devices", uniqueConstraints = @UniqueConstraint(
+        name = "uq_known_device", columnNames = {"user_id", "fingerprint_hash"}))
 @NoArgsConstructor()
 public class KnownDevice {
 
