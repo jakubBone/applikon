@@ -51,12 +51,14 @@ public class NotificationOutboxService {
             return;
         }
 
+        String truncatedUserAgent = deviceFingerprintService.truncateUserAgent(userAgent);
+
         String payload;
         try {
             payload = objectMapper.writeValueAsString(
                     new NotificationPayload(
                             user.getName(),
-                            userAgent,
+                            truncatedUserAgent,
                             ip,
                             Instant.now())
             );

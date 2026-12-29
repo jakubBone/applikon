@@ -55,7 +55,8 @@ public class DeviceFingerprintService {
     }
 
     public String hashFingerprint(String userAgent, String ip) {
-        String value = truncate(userAgent) + "|" + (ip == null ? "" : ip);
+        String value = (userAgent == null ? "" : truncateUserAgent(userAgent))
+                + "|" + (ip == null ? "" : ip);
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] bytes = digest.digest(value.getBytes(StandardCharsets.UTF_8));
@@ -66,9 +67,9 @@ public class DeviceFingerprintService {
         }
     }
 
-    private String truncate(String userAgent) {
+    public String truncateUserAgent(String userAgent) {
         if (userAgent == null) {
-            return "";
+            return null;
         }
         return userAgent.length() <= MAX_USER_AGENT_LENGTH
                 ? userAgent
