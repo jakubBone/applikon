@@ -20,7 +20,6 @@ public class NotificationOutboxService {
         this.objectMapper = objectMapper;
     }
 
-    // The idempotency key is WELCOME:userId and NEW_DEVICE_LOGIN:userId:fingerprintHash.
     public void enqueueWelcome(User user, String userAgent, String ip) {
         String idempotencyKey = "WELCOME:" + user.getId();
 
@@ -52,6 +51,43 @@ public class NotificationOutboxService {
 
         notificationOutboxRepository.save(outboxEntry);
     }
+
+    public void enqueueNewDeviceLogin(User user, String userAgent, String ip){
+        String fingerprintHash = deviceFingerprintService.hashFingerprint(userAgent, ip);
+
+        String idempotencyKey = "NEW_DEVICE_LOGIN:" + user.getId() + ":" + fingerprintHash;
+
+        if(notificationOutboxRepository.existsByIdempotencyKey(idempotencyKey)){
+            return;
+        }
+
+        String payload;
+
+        try{
+            payload = objectMapper.writeValueAsString(
+                    new NotificationPayload(
+                            user.getName(),
+                            userAgent,
+                            ip,
+                            Instant.now()
+                    )
+            );
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Could not serialize notification payload", e);
+        }
+
+        NotificationOutboxEntry outboxEntry = new NotificationOutboxEntry(
+                user.getId(),
+                NotificationType.NEW_DEVICE_LOGIN,
+                user.getEmail(),
+                payload,
+                idempotencyKey
+        );
+
+        notificationOutboxRepository.save(outboxEntry);
+    }
+
+
 
     record NotificationPayload(String name, String userAgent, String ip, Instant loggedInAt){}
 }

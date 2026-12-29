@@ -54,7 +54,7 @@ public class DeviceFingerprintService {
         return hadUserAnyDevices ? DeviceCheckResult.NEW_DEVICE : DeviceCheckResult.FIRST_DEVICE;
     }
 
-    private String hashFingerprint(String userAgent, String ip) {
+    public String hashFingerprint(String userAgent, String ip) {
         String value = truncate(userAgent) + "|" + (ip == null ? "" : ip);
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
