@@ -23,7 +23,31 @@ public class NotificationOutboxService {
     public void enqueueWelcome(User user, String userAgent, String ip) {
         String idempotencyKey = "WELCOME:" + user.getId();
 
-        if (notificationOutboxRepository.existsByIdempotencyKey(idempotencyKey)) {
+        createOutboxRecord(
+                user,
+                userAgent,
+                ip,
+                idempotencyKey,
+                NotificationType.WELCOME
+        );
+    }
+
+    public void enqueueNewDeviceLogin(User user, String userAgent, String ip){
+        String fingerprintHash = deviceFingerprintService.hashFingerprint(userAgent, ip);
+
+        String idempotencyKey = "NEW_DEVICE_LOGIN:" + user.getId() + ":" + fingerprintHash;
+
+        createOutboxRecord(
+                user,
+                userAgent,
+                ip,
+                idempotencyKey,
+                NotificationType.NEW_DEVICE_LOGIN
+        );
+    }
+
+    private void createOutboxRecord(User user, String userAgent, String ip, String idempotencyKey, NotificationType type){
+        if(notificationOutboxRepository.existsByIdempotencyKey(idempotencyKey)){
             return;
         }
 
@@ -44,50 +68,13 @@ public class NotificationOutboxService {
 
         NotificationOutboxEntry outboxEntry = new NotificationOutboxEntry(
                 user.getId(),
-                NotificationType.WELCOME,
+                type,
                 user.getEmail(),
                 payload,
                 idempotencyKey);
 
         notificationOutboxRepository.save(outboxEntry);
     }
-
-    public void enqueueNewDeviceLogin(User user, String userAgent, String ip){
-        String fingerprintHash = deviceFingerprintService.hashFingerprint(userAgent, ip);
-
-        String idempotencyKey = "NEW_DEVICE_LOGIN:" + user.getId() + ":" + fingerprintHash;
-
-        if(notificationOutboxRepository.existsByIdempotencyKey(idempotencyKey)){
-            return;
-        }
-
-        String payload;
-
-        try{
-            payload = objectMapper.writeValueAsString(
-                    new NotificationPayload(
-                            user.getName(),
-                            userAgent,
-                            ip,
-                            Instant.now()
-                    )
-            );
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Could not serialize notification payload", e);
-        }
-
-        NotificationOutboxEntry outboxEntry = new NotificationOutboxEntry(
-                user.getId(),
-                NotificationType.NEW_DEVICE_LOGIN,
-                user.getEmail(),
-                payload,
-                idempotencyKey
-        );
-
-        notificationOutboxRepository.save(outboxEntry);
-    }
-
-
 
     record NotificationPayload(String name, String userAgent, String ip, Instant loggedInAt){}
 }
