@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class KnownDeviceRepositoryTest {
+class KnownDeviceRepositoryTest {
 
     @Autowired
     KnownDeviceRepository knownDeviceRepository;
@@ -41,7 +41,7 @@ public class KnownDeviceRepositoryTest {
         UUID uuid = UUID.randomUUID();
         String fingerprint = UUID.randomUUID().toString();
 
-        knownDeviceRepository.saveAndFlush(new  KnownDevice(uuid, fingerprint, LocalDateTime.now()));
+        knownDeviceRepository.saveAndFlush(new KnownDevice(uuid, fingerprint, LocalDateTime.now()));
 
         assertThrows(DataIntegrityViolationException.class, () ->
                 knownDeviceRepository.saveAndFlush(new KnownDevice(uuid, fingerprint, LocalDateTime.now())));

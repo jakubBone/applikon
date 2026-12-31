@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class NotificationOutboxRepositoryTest {
+class NotificationOutboxRepositoryTest {
 
     @Autowired
     NotificationOutboxRepository notificationOutboxRepository;
@@ -22,7 +22,7 @@ public class NotificationOutboxRepositoryTest {
     @Test
     void duplicateIdempotencyKey_isRejected() {
         UUID userId = UUID.randomUUID();
-        String key = "WELCOME:"+userId;
+        String key = "WELCOME:" + userId;
 
         notificationOutboxRepository.saveAndFlush(
                 new NotificationOutboxEntry(userId, NotificationType.WELCOME, "a@b.c", "{}", key));
